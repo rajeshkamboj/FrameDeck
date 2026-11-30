@@ -92,10 +92,18 @@ namespace FrameDeck
             else File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(value), null, DataProtectionScope.CurrentUser));
         }
 
-        public async Task<MovieArtwork> GetAsync(string path, CancellationToken token, bool spotlight = false)
+        public async Task<MovieArtwork> GetAsync(string path, CancellationToken token, bool spotlight = false, VideoSeries series = null, bool seriesCard = false)
         {
             await workers.WaitAsync(token).ConfigureAwait(false);
-            try { return await Task.Run(() => Get(path, token, spotlight)).ConfigureAwait(false); }
+            try
+            {
+                return await Task.Run(() => {
+                    if (series == null) return Get(path, token, spotlight);
+                    token.ThrowIfCancellationRequested();
+                    Bitmap image = seriesCard ? LocalArtwork.FindSeriesPoster(series.Directory) : LocalArtwork.FindPoster(path);
+                    return new MovieArtwork { Image = image ?? LocalArtwork.Thumbnail(path) };
+                }).ConfigureAwait(false);
+            }
             finally { workers.Release(); }
         }
 

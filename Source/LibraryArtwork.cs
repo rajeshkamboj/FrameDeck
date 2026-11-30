@@ -20,6 +20,7 @@ namespace FrameDeck
             public Label Title;
             public Label Rating;
             public MovieDetails Movie;
+            public VideoSeries Series;
         }
 
         private MovieCatalog catalog;
@@ -57,11 +58,12 @@ namespace FrameDeck
             var art = new Artwork((path.GetHashCode() & Int32.MaxValue) % 5, false) {
                 Dock = DockStyle.Top, Height = cardSize.Height - footer, Cursor = Cursors.Hand
             };
-            var title = Caption(MovieName.FromPath(path).Label, strong, Ink);
+            VideoSeries series = LibrarySeriesFor(path);
+            var title = Caption(series == null ? MovieName.FromPath(path).Label : series.Title, strong, Ink);
             title.SetBounds(8, card.Height - footer + 2, card.Width - 43, titleHeight);
-            var rating = Caption("", small, Accent);
+            var rating = Caption(series == null ? "" : EpisodeCount(series), small, Accent);
             rating.SetBounds(8, title.Bottom + 1, card.Width - 43, ratingHeight);
-            var target = new ArtworkTarget { Path = path, Picture = art, Title = title, Rating = rating };
+            var target = new ArtworkTarget { Path = path, Picture = art, Title = title, Rating = rating, Series = series };
             targets.Add(target);
             card.Padding = new Padding(2, 2, 2, 0);
             card.Paint += (sender, args) => {
@@ -70,11 +72,15 @@ namespace FrameDeck
                     args.Graphics.DrawRectangle(outline, 1, 1, card.Width - 3, card.Height - 3);
             };
 
-            var play = MakePlayerButton(PlayerGlyph.Play, "Play " + title.Text, (sender, args) => Play(path, true));
+            var play = MakePlayerButton(series == null ? PlayerGlyph.Play : PlayerGlyph.Episodes, series == null ? "Play " + title.Text : "Browse episodes",
+                (sender, args) => {
+                    if (series == null) Play(path, true);
+                    else OpenSeries(series, art.CopyPicture());
+                });
             play.Size = new Size(30, 30);
             play.Location = new Point(card.Width - 34, card.Height - 35);
             var details = new Button {
-                FlatStyle = FlatStyle.Flat, Text = "", AccessibleName = "Spotlight for " + title.Text,
+                FlatStyle = FlatStyle.Flat, Text = "", AccessibleName = (series == null ? "Spotlight for " : "Episodes of ") + title.Text,
                 Location = title.Location, Size = title.Size, TabStop = true,
                 BackColor = Color.Transparent, ForeColor = Ink
             };
@@ -85,8 +91,8 @@ namespace FrameDeck
 
 
             rating.Cursor = Cursors.Hand;
-            rating.Click += (sender, args) => SelectSpotlight(target);
-            details.Click += (sender, args) => SelectSpotlight(target);
+            rating.Click += (sender, args) => SelectLibraryCard(target);
+            details.Click += (sender, args) => SelectLibraryCard(target);
             details.Paint += (sender, args) => TextRenderer.DrawText(args.Graphics, title.Text, title.Font,
                 details.ClientRectangle, title.ForeColor, TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis |
                 TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
@@ -95,9 +101,9 @@ namespace FrameDeck
                 tips.SetToolTip(details, title.Text);
                 details.Invalidate();
             };
-            tips.SetToolTip(details, MovieName.FromPath(path).Label);
-            tips.SetToolTip(art, "Show in spotlight");
-            art.Click += (sender, args) => SelectSpotlight(target);
+            tips.SetToolTip(details, title.Text);
+            tips.SetToolTip(art, series == null ? "Show in spotlight" : "Browse episodes");
+            art.Click += (sender, args) => SelectLibraryCard(target);
             card.Controls.AddRange(new Control[] { details, rating, play, art });
             card.Disposed += (sender, args) => title.Dispose();
             return card;
@@ -127,7 +133,7 @@ namespace FrameDeck
             try
             {
                 bool isSpotlight = target.Picture == featuredArt;
-                using (var result = await catalog.GetAsync(target.Path, token, isSpotlight))
+                using (var result = await catalog.GetAsync(target.Path, token, isSpotlight, SeriesFor(target.Path), target.Series != null))
                 {
                     if (token.IsCancellationRequested || closingPlayback || target.Picture.IsDisposed) return;
                     target.Movie = result.Movie ?? target.Movie;
@@ -155,6 +161,7 @@ namespace FrameDeck
         private void ShowMovieDetails(ArtworkTarget target)
         {
             if (target == null) return;
+            if (target.Series != null) { OpenSeries(target.Series, target.Picture.CopyPicture()); return; }
             var name = MovieName.FromPath(target.Path);
             var movie = target.Movie;
             string label = movie == null ? name.Label : movie.Title + (movie.Year == null ? "" : " (" + movie.Year + ")");

@@ -65,6 +65,16 @@ namespace FrameDeck
             return null;
         }
 
+        public static Bitmap FindSeriesPoster(string directory)
+        {
+            foreach (string name in new[] { "poster", "cover", "folder" })
+            {
+                Bitmap image = Find(Path.Combine(directory, name));
+                if (image != null) return image;
+            }
+            return null;
+        }
+
         private static Bitmap Find(string stem)
         {
             foreach (string extension in ImageExtensions)
