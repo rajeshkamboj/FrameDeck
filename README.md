@@ -36,7 +36,7 @@ FrameDeck automatically loads a subtitle with the same video name, such as Movie
 
 ## Web series
 
-A scanned series appears as one card in the video library. Choose the card to see its episodes in season and episode order, then open any episode to play or resume it. Search can find a series by its title, an episode's title, or an episode code like S01E10.
+The library has separate **Movies** and **Web Series** tabs. Search applies to the active tab. **Web Series** shows one card per recognized series, and **Recent** shows playback history for both categories. Choose the card to see its episodes in season and episode order, then open any episode to play or resume it. Search can find a series by its title, an episode's title, or an episode code like S01E10.
 
 FrameDeck recognizes names like "Show.S01E01.mkv", "Show - 1x02.mp4", and "Episode 03.mkv" in a show folder. Numbered files like "01.mkv" also work in a named show or season folder. Put a "poster.jpg" beside the show's season folders or episode files to use a custom series cover. FrameDeck uses an episode thumbnail if no cover is available.
 

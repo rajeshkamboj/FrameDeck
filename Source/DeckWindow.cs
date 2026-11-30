@@ -107,6 +107,7 @@ namespace FrameDeck
             Shown += (sender, args) => {
                 var scale = GetDeviceScale();
                 spotlightScale = scale;
+                RefreshLibraryTabs();
                 int titleHeight = Math.Max((int)Math.Round(48 * scale), TextRenderer.MeasureText("Ag", heading).Height + 6);
                 int captionHeight = Math.Max((int)Math.Round(32 * scale), TextRenderer.MeasureText("Ag", small).Height * 2);
                 featuredBody.RowStyles[0].Height = titleHeight;
@@ -130,7 +131,7 @@ namespace FrameDeck
             float minimum = (float)(198 * spotlightScale);
             float maximum = (float)(285 * spotlightScale);
             float target = Math.Max(minimum, Math.Min(maximum, library.ClientSize.Height * .32f));
-            if (Math.Abs(library.RowStyles[2].Height - target) >= 1) library.RowStyles[2].Height = target;
+            if (Math.Abs(library.RowStyles[3].Height - target) >= 1) library.RowStyles[3].Height = target;
         }
 
         private Button Action(string text, int width, EventHandler onClick, bool primary = false)
@@ -214,8 +215,9 @@ namespace FrameDeck
             library.BackColor = Background;
             library.Padding = new Padding(28, 23, 28, 18);
             library.ColumnCount = 1;
-            library.RowCount = 5;
+            library.RowCount = 6;
             library.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+            library.RowStyles.Add(new RowStyle(SizeType.Absolute, 43));
             library.RowStyles.Add(new RowStyle(SizeType.Absolute, 43));
             library.RowStyles.Add(new RowStyle(SizeType.Absolute, 235));
             library.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -241,6 +243,7 @@ namespace FrameDeck
             header.Controls.Add(libraryTitle);
             header.Controls.Add(searchBox);
             library.Controls.Add(header, 0, 0);
+            BuildLibraryTabs();
             BuildGenreBar();
 
             var hero = new TableLayoutPanel {
@@ -287,14 +290,14 @@ namespace FrameDeck
             featuredArt = new Artwork(0, true) { Dock = DockStyle.Fill, Margin = Padding.Empty, Cursor = Cursors.Hand };
             featuredArt.Click += (sender, args) => ShowMovieDetails(featuredTarget);
             hero.Controls.Add(featuredArt, 1, 0);
-            library.Controls.Add(hero, 0, 2);
+            library.Controls.Add(hero, 0, 3);
             library.SizeChanged += (sender, args) => ResizeSpotlight();
 
             grid.Dock = DockStyle.Fill;
             grid.AutoScroll = false;
             grid.Margin = Padding.Empty;
             grid.SizeChanged += (sender, args) => ResizeLibraryGrid();
-            library.Controls.Add(grid, 0, 3);
+            library.Controls.Add(grid, 0, 4);
 
             var footer = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty };
             FormatLabel(mediaCount, small, Secondary);
@@ -312,7 +315,7 @@ namespace FrameDeck
             pager.Controls.AddRange(new Control[] { previousPage, pageText, nextPage });
             footer.Controls.Add(mediaCount);
             footer.Controls.Add(pager);
-            library.Controls.Add(footer, 0, 4);
+            library.Controls.Add(footer, 0, 5);
         }
 
         private void ShowSection(int destination)
@@ -336,6 +339,7 @@ namespace FrameDeck
             player.Visible = false;
             library.Visible = true;
             library.BringToFront();
+            RefreshLibraryTabs();
             RenderGrid();
         }
 
@@ -358,15 +362,14 @@ namespace FrameDeck
             foreach (string path in items.Skip(page * limit).Take(limit)) grid.Controls.Add(CreateCard(path, targets));
             if (items.Length == 0)
             {
-                string message = scanning ? "Scanning folders…" : query.Length > 0 ? "No videos match your search." :
-                    section == 1 ? "Videos you play will appear here." : "Add a folder to start your library.";
+                string message = EmptyLibraryMessage(query);
                 var empty = Caption(message, strong, Secondary);
                 empty.Size = new Size(430, 52);
                 grid.Controls.Add(empty);
             }
 
             grid.ResumeLayout();
-            mediaCount.Text = scanning ? "Scanning folders…" : String.Format("{0} {1}", items.Length, section == 0 && seriesByPath.Count != 0 ? (items.Length == 1 ? "title" : "titles") : (items.Length == 1 ? "video" : "videos"));
+            mediaCount.Text = scanning ? "Scanning folders…" : LibraryItemCount(items.Length);
             pageText.Text = String.Format("{0} / {1}", page + 1, totalPages);
             previousPage.Enabled = page > 0;
             nextPage.Enabled = page + 1 < totalPages;

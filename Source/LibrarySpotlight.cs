@@ -51,7 +51,9 @@ namespace FrameDeck
 
         private IEnumerable<string> VideosForSection()
         {
-            return section == 0 ? paths : state.Recent.Where(System.IO.File.Exists);
+            if (section != 0) return state.Recent.Where(System.IO.File.Exists);
+            bool showSeries = libraryTab == LibraryTab.WebSeries;
+            return paths.Where(path => seriesByPath.ContainsKey(path) == showSeries);
         }
 
         private bool MatchesGenre(string path)
@@ -79,12 +81,12 @@ namespace FrameDeck
             genreBar.WrapContents = false;
             genreBar.AccessibleName = "Filter videos by genre";
             genreBar.SizeChanged += (sender, args) => RefreshGenreButtons();
-            library.Controls.Add(genreBar, 0, 1);
+            library.Controls.Add(genreBar, 0, 2);
         }
 
         private void RefreshGenreButtons()
         {
-            if (section == 2 || closingPlayback || genreMenu.Visible || genreBar.Width < 180) return;
+            if (section == 2 || (section == 0 && libraryTab == LibraryTab.WebSeries) || closingPlayback || genreMenu.Visible || genreBar.Width < 180) return;
             var available = VideosForSection().Where(movieIndex.ContainsKey)
                 .Select(path => movieIndex[path]).Where(movie => movie != null && movie.Genres != null)
                 .SelectMany(movie => movie.Genres).Distinct(StringComparer.OrdinalIgnoreCase)
