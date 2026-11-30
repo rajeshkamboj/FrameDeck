@@ -18,6 +18,7 @@ namespace FrameDeck
         public List<string> Recent { get; set; }
         public Dictionary<string, long> Positions { get; set; }
         public int Volume { get; set; }
+        public bool HidePlaybackSidebar { get; set; }
 
         public LibraryState()
         {

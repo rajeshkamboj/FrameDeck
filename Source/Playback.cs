@@ -62,7 +62,17 @@ namespace FrameDeck
             playbackTitle.Dock = DockStyle.Fill;
             playbackTitle.Margin = Padding.Empty;
             playbackTitle.Text = "Now playing";
-            player.Controls.Add(playbackTitle, 0, 0);
+            var playbackHeader = new TableLayoutPanel {
+                Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = 2, RowCount = 1
+            };
+            playbackHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 47));
+            playbackHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            sidebarButton = MakePlayerButton(PlayerGlyph.Sidebar, "Hide sidebar (H)", (sender, args) => TogglePlaybackSidebar());
+            sidebarButton.Anchor = AnchorStyles.Left;
+            sidebarButton.Margin = Padding.Empty;
+            playbackHeader.Controls.Add(sidebarButton, 0, 0);
+            playbackHeader.Controls.Add(playbackTitle, 1, 0);
+            player.Controls.Add(playbackHeader, 0, 0);
 
             var stage = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = Color.Black };
             video.BackColor = Color.Black;

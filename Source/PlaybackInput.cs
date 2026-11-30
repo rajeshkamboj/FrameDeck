@@ -89,6 +89,9 @@ namespace FrameDeck
                 case Keys.P:
                     if (!repeat) ToggleMiniPlayer();
                     return true;
+                case Keys.H:
+                    if (!repeat) TogglePlaybackSidebar();
+                    return true;
                 case Keys.I:
                     if (!repeat) ToggleCleanView();
                     return true;

@@ -24,6 +24,7 @@ FrameDeck uses an existing 64-bit VLC 3 installation. If playback reports that t
 | S | Stop playback |
 | F or F11 | Toggle fullscreen |
 | P | Toggle the always-on-top mini player |
+| H | Hide or show the sidebar in the normal playback window |
 | I | Toggle video-only view in any player mode |
 | A | Cycle video aspect ratio |
 | B | Cycle audio tracks |
@@ -33,6 +34,8 @@ FrameDeck uses an existing 64-bit VLC 3 installation. If playback reports that t
 Select **Mini player** while watching to shrink the player and keep it on top of other windows. Use **Restore**, Esc, or the mini player's close button to return to the regular window. Playback continues as you switch modes. Use the **Video only** icon or I to hide controls and window chrome. Press I or Esc, or right-click the video, to bring the controls back.
 
 FrameDeck automatically loads a subtitle with the same video name, such as Movie.srt or Movie.en.srt, from beside the video or a nearby Subs, Subtitles, or Captions folder. Use **Subtitles** to switch tracks, or choose **Browse for subtitle file** for a file with a different name or location. Dragging the timeline previews the new time and seeks when you release it. Use **Audio** to switch audio tracks. Video folders, recent history, and resume positions are saved in `%LOCALAPPDATA%\FrameDeck\library.json`.
+
+Use the sidebar icon next to the video title, or press H, to hide or show the left pane while watching. FrameDeck remembers this preference. The sidebar stays available in Library and Recent.
 
 ## Web series
 

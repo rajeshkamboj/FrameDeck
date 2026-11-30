@@ -105,6 +105,7 @@ namespace FrameDeck
             Application.AddMessageFilter(this);
             ShowSection(0);
             Shown += (sender, args) => {
+                sidebarWidth = shell.ColumnStyles[0].Width;
                 var scale = GetDeviceScale();
                 spotlightScale = scale;
                 RefreshLibraryTabs();
@@ -322,8 +323,10 @@ namespace FrameDeck
         {
             if (destination != 2 && cleanView) SetCleanView(false);
             if (destination != 2 && miniPlayer) LeaveMiniPlayer();
+            if (destination != 2 && fullScreen) ToggleFullScreen();
             if (destination != section && destination != 2) { selectedGenre = null; spotlightSelection = null; }
             section = destination;
+            ApplyPlaybackLayout();
             libraryNav.BackColor = destination == 0 ? Hover : Sidebar;
             recentNav.BackColor = destination == 1 ? Hover : Sidebar;
             playerNav.BackColor = destination == 2 ? Hover : Sidebar;

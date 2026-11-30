@@ -12,7 +12,8 @@ namespace FrameDeck
         private Size mainMinimum;
         private Rectangle miniBounds;
         private bool cleanView;
-        private PlayerButton miniButton;
+        private PlayerButton miniButton, sidebarButton;
+        private float sidebarWidth = 216;
         private double GetDeviceScale()
         {
             using (var graphics = CreateGraphics()) return graphics.DpiX / 96d;
@@ -95,14 +96,27 @@ namespace FrameDeck
             if (enabled) ActiveControl = null;
         }
 
+        private void TogglePlaybackSidebar()
+        {
+            if (section != 2 || closingPlayback || miniPlayer || fullScreen || cleanView) return;
+            trackMenu.Close();
+            state.HidePlaybackSidebar = !state.HidePlaybackSidebar;
+            ApplyPlaybackLayout();
+            SaveState();
+        }
+
         private void ApplyPlaybackLayout()
         {
-            bool showNavigation = !miniPlayer && !fullScreen && !cleanView;
+            bool windowed = !miniPlayer && !fullScreen && !cleanView;
+            bool showNavigation = windowed && (section != 2 || !state.HidePlaybackSidebar);
             navigation.Visible = showNavigation;
-            shell.ColumnStyles[0].Width = showNavigation ? 216 : 0;
-            player.Padding = showNavigation ? new Padding(22, 16, 22, 13) :
+            shell.ColumnStyles[0].Width = showNavigation ? sidebarWidth : 0;
+            player.Padding = windowed ? new Padding(22, 16, 22, 13) :
                 cleanView ? Padding.Empty : new Padding(6, 0, 6, 4);
-            player.RowStyles[0].Height = showNavigation ? 48 : 0;
+            player.RowStyles[0].Height = windowed ? 48 : 0;
+            sidebarButton.Visible = windowed;
+            SetPlayerGlyph(sidebarButton, showNavigation ? PlayerGlyph.Sidebar : PlayerGlyph.SidebarHidden,
+                showNavigation ? "Hide sidebar (H)" : "Show sidebar (H)");
             player.RowStyles[2].Height = cleanView ? 0 : 36;
             player.RowStyles[3].Height = cleanView ? 0 : 39;
             progressPanel.Visible = !cleanView;
