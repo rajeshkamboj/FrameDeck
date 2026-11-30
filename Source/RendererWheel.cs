@@ -74,6 +74,7 @@ namespace FrameDeck
                 case Keys.A:
                 case Keys.B:
                 case Keys.V:
+                case Keys.H:
                 case Keys.I:
                 case Keys.Escape:
                     return (GetKeyState(0x10) & 0x8000) == 0 && (GetKeyState(0x11) & 0x8000) == 0 &&

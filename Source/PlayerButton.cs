@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace FrameDeck
 {
-    internal enum PlayerGlyph { Play, Pause, Stop, Captions, Audio, Volume, Muted, Fullscreen, Window, Mini, Restore, Clean, Episodes }
+    internal enum PlayerGlyph { Play, Pause, Stop, Captions, Audio, Volume, Muted, Fullscreen, Window, Mini, Restore, Clean, Episodes, Sidebar, SidebarHidden }
 
     internal sealed class PlayerButton : Button
     {
@@ -89,6 +89,12 @@ namespace FrameDeck
                         graphic.DrawRectangle(pen, 2, 3, 16, 13);
                         if (glyph == PlayerGlyph.Mini) graphic.FillRectangle(fill, 10, 9, 7, 6);
                         else graphic.DrawLines(pen, new[] { new Point(7, 12), new Point(13, 6), new Point(8, 6) });
+                        break;
+                    case PlayerGlyph.Sidebar:
+                    case PlayerGlyph.SidebarHidden:
+                        graphic.DrawRectangle(pen, 2, 4, 16, 12);
+                        graphic.DrawLine(pen, 7, 4, 7, 16);
+                        if (glyph == PlayerGlyph.Sidebar) graphic.FillRectangle(fill, 3, 5, 3, 10);
                         break;
                     case PlayerGlyph.Episodes:
                         for (int y = 5; y <= 15; y += 5)
