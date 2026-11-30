@@ -11,6 +11,72 @@ namespace FrameDeck
     {
         private Dictionary<string, VideoSeries> seriesByPath = new Dictionary<string, VideoSeries>(StringComparer.OrdinalIgnoreCase);
 
+        private enum LibraryTab { Movies, WebSeries }
+
+        private LibraryTab libraryTab;
+        private FlowLayoutPanel libraryTabs;
+        private Button moviesTab, seriesTab;
+
+        private void BuildLibraryTabs()
+        {
+            libraryTabs = Row();
+            libraryTabs.AccessibleName = "Library categories";
+            moviesTab = Action("Movies", 104, (sender, args) => SelectLibraryTab(LibraryTab.Movies));
+            seriesTab = Action("Web Series", 128, (sender, args) => SelectLibraryTab(LibraryTab.WebSeries));
+            libraryTabs.Controls.AddRange(new Control[] { moviesTab, seriesTab });
+            library.Controls.Add(libraryTabs, 0, 1);
+        }
+
+        private void SelectLibraryTab(LibraryTab selection)
+        {
+            if (section != 0 || libraryTab == selection) return;
+            libraryTab = selection;
+            selectedGenre = null;
+            spotlightSelection = null;
+            page = 0;
+            RefreshLibraryTabs();
+            RenderGrid();
+        }
+
+        private void RefreshLibraryTabs()
+        {
+            bool inLibrary = section == 0;
+            bool moviesSelected = libraryTab == LibraryTab.Movies;
+            libraryTabs.Visible = inLibrary;
+            library.RowStyles[1].Height = inLibrary ? (float)(43 * spotlightScale) : 0;
+            genreBar.Visible = !inLibrary || moviesSelected;
+            library.RowStyles[2].Height = !inLibrary || moviesSelected ? (float)(43 * spotlightScale) : 0;
+            StyleLibraryTab(moviesTab, moviesSelected);
+            StyleLibraryTab(seriesTab, !moviesSelected);
+        }
+
+        private static void StyleLibraryTab(Button tab, bool selected)
+        {
+            tab.BackColor = selected ? Accent : Hover;
+            tab.ForeColor = selected ? Color.FromArgb(11, 39, 42) : Ink;
+            tab.FlatAppearance.MouseOverBackColor = selected ? Color.FromArgb(163, 249, 236) : Color.FromArgb(52, 76, 91);
+            tab.AccessibleDescription = selected ? "Selected library category" : "Switch library category";
+        }
+
+        private string EmptyLibraryMessage(string query)
+        {
+            if (scanning) return "Scanning folders…";
+            if (section == 1) return query.Length > 0 ? "No recent videos match your search." : "Videos you play will appear here.";
+            if (libraryTab == LibraryTab.WebSeries)
+                return query.Length > 0 ? "No series or episodes match your search." : "No web series found. Add a folder with named episodes.";
+            if (query.Length > 0 || selectedGenre != null) return "No movies match your filters.";
+            return "No movies found. Add a folder with movies to get started.";
+        }
+
+        private string LibraryItemCount(int count)
+        {
+            string label = section == 1 ? (count == 1 ? "video" : "videos") :
+                libraryTab == LibraryTab.WebSeries ? "series" :
+                (count == 1 ? "movie" : "movies");
+            return String.Format("{0} {1}", count, label);
+        }
+
+
         private VideoSeries SeriesFor(string path)
         {
             VideoSeries series;
@@ -19,7 +85,7 @@ namespace FrameDeck
 
         private VideoSeries LibrarySeriesFor(string path)
         {
-            return section == 0 ? SeriesFor(path) : null;
+            return section == 0 && libraryTab == LibraryTab.WebSeries ? SeriesFor(path) : null;
         }
 
         private IEnumerable<string> FilterLibraryItems(string query)
@@ -35,8 +101,7 @@ namespace FrameDeck
                     continue;
                 }
 
-                if (!seen.Add(series.Representative) ||
-                    (selectedGenre != null && !series.Episodes.Any(episode => MatchesGenre(episode.Path)))) continue;
+                if (!seen.Add(series.Representative)) continue;
                 if (SearchContains(series.Title, query) || series.Episodes.Any(episode => SearchContains(episode.Code, query) ||
                     SearchContains(episode.Title, query) || SearchContains(DisplayName(episode.Path), query)))
                     yield return series.Representative;
