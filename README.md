@@ -34,6 +34,12 @@ Select **Mini player** while watching to shrink the player and keep it on top of
 
 FrameDeck automatically loads a subtitle with the same video name, such as Movie.srt or Movie.en.srt, from beside the video or a nearby Subs, Subtitles, or Captions folder. Use **Subtitles** to switch tracks, or choose **Browse for subtitle file** for a file with a different name or location. Dragging the timeline previews the new time and seeks when you release it. Use **Audio** to switch audio tracks. Video folders, recent history, and resume positions are saved in `%LOCALAPPDATA%\FrameDeck\library.json`.
 
+## Web series
+
+A scanned series appears as one card in the video library. Choose the card to see its episodes in season and episode order, then open any episode to play or resume it. Search can find a series by its title, an episode's title, or an episode code like S01E10.
+
+FrameDeck recognizes names like "Show.S01E01.mkv", "Show - 1x02.mp4", and "Episode 03.mkv" in a show folder. Numbered files like "01.mkv" also work in a named show or season folder. Put a "poster.jpg" beside the show's season folders or episode files to use a custom series cover. FrameDeck uses an episode thumbnail if no cover is available.
+
 ## Find online subtitles
 
 During playback, open **Subtitles → Find online subtitles**. Generate a free API key from the API section of your [SubDL account](https://subdl.com/developers) and enter it in FrameDeck. Then check the detected movie title and year, select a language, and click **Search**. Pick the release closest to your video and click **Download and load**. SDH results include sound cues.

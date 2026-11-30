@@ -266,8 +266,7 @@ namespace FrameDeck
             featuredCaption.Dock = DockStyle.Fill;
             featuredCaption.Margin = Padding.Empty;
             featuredAction = Action("Open video", 136, (sender, args) => {
-                if (featured == null) ChooseVideo();
-                else Play(featured, true);
+                PlaySpotlight();
             }, true);
             featuredAction.Anchor = AnchorStyles.Left;
             featuredAction.Margin = Padding.Empty;
@@ -344,9 +343,7 @@ namespace FrameDeck
         {
             if (section == 2 || nextPage == null) return;
             string query = search.Text.Trim();
-            var items = VideosForSection().Where(path => MatchesGenre(path) &&
-                (MovieName.FromPath(path).Label.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
-                DisplayName(path).IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0)).ToArray();
+            var items = FilterLibraryItems(query).ToArray();
             UpdateSpotlight(PickSpotlight(items));
             RefreshGenreButtons();
             int oldOffset = page * Math.Max(1, pageSize);
@@ -369,7 +366,7 @@ namespace FrameDeck
             }
 
             grid.ResumeLayout();
-            mediaCount.Text = scanning ? "Scanning folders…" : String.Format("{0} {1}", items.Length, items.Length == 1 ? "video" : "videos");
+            mediaCount.Text = scanning ? "Scanning folders…" : String.Format("{0} {1}", items.Length, section == 0 && seriesByPath.Count != 0 ? (items.Length == 1 ? "title" : "titles") : (items.Length == 1 ? "video" : "videos"));
             pageText.Text = String.Format("{0} / {1}", page + 1, totalPages);
             previousPage.Enabled = page > 0;
             nextPage.Enabled = page + 1 < totalPages;
@@ -436,8 +433,15 @@ namespace FrameDeck
             RenderGrid();
             try
             {
-                string[] result = await Task.Run(() => LibraryState.Scan(folders, current.Token));
-                if (scan == current && !IsDisposed && !Disposing) paths = result;
+                var result = await Task.Run(() => {
+                    string[] videos = LibraryState.Scan(folders, current.Token);
+                    return Tuple.Create(videos, VideoSeries.Index(videos));
+                });
+                if (scan == current && !IsDisposed && !Disposing)
+                {
+                    paths = result.Item1;
+                    seriesByPath = result.Item2;
+                }
             }
             catch (OperationCanceledException) { }
             finally

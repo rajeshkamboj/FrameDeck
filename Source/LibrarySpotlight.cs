@@ -158,7 +158,7 @@ namespace FrameDeck
             var batch = new CancellationTokenSource();
             genreIndexLoad = batch;
             var pending = state.Recent.Where(System.IO.File.Exists).Concat(paths).Distinct(StringComparer.OrdinalIgnoreCase)
-                .Where(path => !movieIndex.ContainsKey(path)).ToArray();
+                .Where(path => SeriesFor(path) == null && !movieIndex.ContainsKey(path)).ToArray();
             try
             {
                 foreach (string path in pending)
@@ -189,7 +189,11 @@ namespace FrameDeck
         {
             if (spotlightSelection != null && items.Contains(spotlightSelection, StringComparer.OrdinalIgnoreCase))
                 return spotlightSelection;
-            return state.Recent.FirstOrDefault(path => state.Positions.ContainsKey(path) &&
+            var recent = state.Recent.Where(state.Positions.ContainsKey).Select(path => {
+                var series = LibrarySeriesFor(path);
+                return series == null ? path : series.Representative;
+            });
+            return recent.FirstOrDefault(path =>
                 items.Contains(path, StringComparer.OrdinalIgnoreCase)) ?? items.FirstOrDefault();
         }
 
@@ -203,7 +207,8 @@ namespace FrameDeck
         private void UpdateSpotlight(string path, ArtworkTarget card = null, bool refresh = false)
         {
             featured = path;
-            if (!refresh && featuredTarget != null && StringComparer.OrdinalIgnoreCase.Equals(featuredTarget.Path, path))
+            if (!refresh && featuredTarget != null && StringComparer.OrdinalIgnoreCase.Equals(featuredTarget.Path, path) &&
+                ReferenceEquals(featuredTarget.Series, LibrarySeriesFor(path)))
             {
                 UpdateSpotlightText(featuredTarget.Movie);
                 return;
@@ -213,7 +218,7 @@ namespace FrameDeck
             featuredArt.SetBackdrop(null);
             MovieDetails metadata = null;
             if (path != null) movieIndex.TryGetValue(path, out metadata);
-            featuredTarget = path == null ? null : new ArtworkTarget { Path = path, Picture = featuredArt, Movie = metadata };
+            featuredTarget = path == null ? null : new ArtworkTarget { Path = path, Picture = featuredArt, Movie = metadata, Series = LibrarySeriesFor(path) };
             UpdateSpotlightText(metadata);
             if (featuredTarget != null) LoadSpotlight(featuredTarget);
         }
@@ -232,7 +237,17 @@ namespace FrameDeck
 
         private void UpdateSpotlightText(MovieDetails movie)
         {
-            if (featured == null)
+            var series = LibrarySeriesFor(featured);
+            if (series != null)
+            {
+                featuredTitle.Text = series.Title;
+                featuredCaption.Text = EpisodeCount(series);
+                var recent = RecentEpisode(series);
+                featuredPlot.Text = recent == null ? "" : "Continue " + recent.Code + " · " + recent.Title;
+                featuredAction.Text = "Browse episodes";
+                featuredDetails.Visible = false;
+            }
+            else if (featured == null)
             {
                 featuredTitle.Text = "Play a video";
                 featuredCaption.Text = "Open a file, or add a folder to browse your videos.";
