@@ -447,6 +447,7 @@ namespace FrameDeck
                 {
                     paths = result.Item1;
                     seriesByPath = result.Item2;
+                    UpdateEpisodePlaylist();
                 }
             }
             catch (OperationCanceledException) { }

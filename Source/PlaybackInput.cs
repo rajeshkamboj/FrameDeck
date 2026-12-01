@@ -48,7 +48,8 @@ namespace FrameDeck
             if (closingPlayback || section != 2 || !attemptedPlayback || trackMenu.Visible || delta == 0)
                 return false;
             if (!player.RectangleToScreen(player.ClientRectangle).Contains(location) ||
-                (timeline.Visible && timeline.RectangleToScreen(timeline.ClientRectangle).Contains(location)))
+                (timeline.Visible && timeline.RectangleToScreen(timeline.ClientRectangle).Contains(location)) ||
+                (episodePane.Visible && episodePane.RectangleToScreen(episodePane.ClientRectangle).Contains(location)))
                 return false;
 
             int notch = SystemInformation.MouseWheelScrollDelta;
@@ -71,6 +72,7 @@ namespace FrameDeck
         private bool HandlePlaybackKey(Keys key, bool repeat)
         {
             if (closingPlayback || section != 2 || trackMenu.Visible) return false;
+            if (episodeList.Focused && (key == Keys.Up || key == Keys.Down || key == Keys.Home)) return false;
             switch (key)
             {
                 case Keys.Space:
