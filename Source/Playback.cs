@@ -62,16 +62,21 @@ namespace FrameDeck
             playbackTitle.Dock = DockStyle.Fill;
             playbackTitle.Margin = Padding.Empty;
             playbackTitle.Text = "Now playing";
-            var playbackHeader = new TableLayoutPanel {
-                Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = 2, RowCount = 1
+            playbackHeader = new TableLayoutPanel {
+                Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = 3, RowCount = 1
             };
             playbackHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 47));
             playbackHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            playbackHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0));
             sidebarButton = MakePlayerButton(PlayerGlyph.Sidebar, "Hide sidebar (H)", (sender, args) => TogglePlaybackSidebar());
             sidebarButton.Anchor = AnchorStyles.Left;
             sidebarButton.Margin = Padding.Empty;
             playbackHeader.Controls.Add(sidebarButton, 0, 0);
             playbackHeader.Controls.Add(playbackTitle, 1, 0);
+            episodePlaylistButton = MakePlayerButton(PlayerGlyph.Episodes, "Show episode playlist", (sender, args) => ToggleEpisodePlaylist());
+            episodePlaylistButton.Anchor = AnchorStyles.Right;
+            episodePlaylistButton.Margin = Padding.Empty;
+            playbackHeader.Controls.Add(episodePlaylistButton, 2, 0);
             player.Controls.Add(playbackHeader, 0, 0);
 
             var stage = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = Color.Black };
@@ -87,7 +92,13 @@ namespace FrameDeck
             status.Dock = DockStyle.Fill;
             stage.Controls.Add(video);
             stage.Controls.Add(status);
-            player.Controls.Add(stage, 0, 1);
+            playbackStage = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = Padding.Empty, ColumnCount = 2, RowCount = 1 };
+            playbackStage.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            playbackStage.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 0));
+            playbackStage.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            playbackStage.Controls.Add(stage, 0, 0);
+            BuildEpisodePlaylist();
+            player.Controls.Add(playbackStage, 0, 1);
 
             progressPanel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4, 2, 8, 0) };
             timeline.Dock = DockStyle.Fill;
@@ -144,7 +155,7 @@ namespace FrameDeck
             if (!closingPlayback) WhenSeekEnds(() => OpenPlayback(path, resume));
         }
 
-        private void OpenPlayback(string path, bool resume)
+        private void OpenPlayback(string path, bool resume, bool showPlayer = true)
         {
             if (!File.Exists(path))
             {
@@ -152,7 +163,7 @@ namespace FrameDeck
                 return;
             }
 
-            ShowSection(2);
+            if (showPlayer) ShowSection(2);
             if (engine == null)
             {
                 try { engine = new VlcEngine(video.Handle); }
@@ -168,6 +179,7 @@ namespace FrameDeck
                 engine.Stop();
             }
             activeFile = path;
+            UpdateEpisodePlaylist();
             playbackTitle.Text = DisplayName(path);
             pendingResume = 0;
             if (resume) state.Positions.TryGetValue(path, out pendingResume);
@@ -209,6 +221,7 @@ namespace FrameDeck
                 {
                     state.Positions.Remove(activeFile);
                     SaveState();
+                    if (TryPlayNextEpisode()) return;
                 }
                 ShowPlaybackMessage(current == 6 ? "Playback finished" : "FrameDeck could not decode this video.");
                 playPause.Enabled = current == 6;

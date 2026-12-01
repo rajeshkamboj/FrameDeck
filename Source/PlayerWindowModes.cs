@@ -115,6 +115,7 @@ namespace FrameDeck
                 cleanView ? Padding.Empty : new Padding(6, 0, 6, 4);
             player.RowStyles[0].Height = windowed ? 48 : 0;
             sidebarButton.Visible = windowed;
+            ApplyEpisodePlaylistLayout();
             SetPlayerGlyph(sidebarButton, showNavigation ? PlayerGlyph.Sidebar : PlayerGlyph.SidebarHidden,
                 showNavigation ? "Hide sidebar (H)" : "Show sidebar (H)");
             player.RowStyles[2].Height = cleanView ? 0 : 36;
